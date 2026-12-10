@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>NCRP and Cyber-Freeze Representation Builder (offline) | Shoeb Hakim</title>
+<style>
+body{margin:0;padding:24px;background:#08090c;color:#f2efe8;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:960px;margin:0 auto}
+h1{font-size:26px;margin:0 0 8px}
+h2{font-size:20px;margin:24px 0 10px}
+.x-btn{display:inline-block;padding:9px 14px;border-radius:8px;border:1px solid #d9c89c;background:#d9c89c;color:#111;font:inherit;cursor:pointer;margin:2px}
+.x-btn.o{background:transparent;color:#d9c89c}
+.x-card{background:rgba(255,255,255,.04);padding:14px 16px;border-radius:10px;margin:12px 0}
+.x-mut{color:#b7b2a6}
+
+.cfl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.cfl-grid label{display:flex;flex-direction:column;font-size:13px;gap:4px}
+.cfl-grid .cfl-wide{grid-column:1/-1}
+.cfl-grid label.cfl-chk{flex-direction:row;align-items:center;gap:8px}
+.cfl-grid input,.cfl-grid select,.cfl-grid textarea{padding:9px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+.cfl-grid input.cfl-bad,.cfl-grid select.cfl-bad,.cfl-grid textarea.cfl-bad{border-color:#e07a6b}
+.cfl-err{color:#e07a6b;font-size:12px;min-height:0}
+.cfl-proofs{border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px 14px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:10px}
+.cfl-proofs legend{padding:0 6px;font-size:14px}
+.cfl-proofs label{font-size:14px}
+.cfl-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cfl-tab.on{background:#d9c89c;color:#111}
+.cfl-doc{white-space:pre-wrap;word-wrap:break-word;margin-top:14px;padding:24px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:#fff;color:#111;line-height:1.55;font:14px/1.55 "Courier New",Courier,monospace;max-height:none}
+@media print{
+ body *{visibility:hidden}
+ #cfl-out,#cfl-out *{visibility:visible}
+ #cfl-out{position:absolute;left:0;top:0;width:100%;border:0;padding:0;background:#fff;color:#000;font-size:12pt}
+ .cfl-tabs,#cfl-out-wrap h2,#cfl-out-wrap p{display:none}
+}
+
+</style>
+</head>
+<body>
+<main>
+<h1>NCRP and Cyber-Freeze Representation Builder (offline)</h1>
+<p class="x-mut">Single-file, offline version of the representation builder at shoebhakim.com/tools/cyber-freeze-letter/. No network requests are made; the Content-Security-Policy blocks them. Use on an air-gapped workstation. Training and consulting only; not legal advice.</p>
+<div class="x-card"><p style="margin:0"><b>Nothing you type leaves this file.</b> Save this page to disk and open it in a browser. Drafts are built in memory and can be printed or saved as PDF.</p></div>
+<div id="cfl-form">
+<h2 style="margin-top:28px">Step 1: Account holder and bank details</h2>
+<p><button type="button" class="x-btn o" id="cfl-sample">Fill sample data (fictional, for testing)</button></p>
+<div class="cfl-grid">
+<label>Account holder full name<input id="f_name" autocomplete="off" placeholder="As in the bank records"><span class="cfl-err" id="e_f_name"></span></label>
+<label>Entity type<select id="f_etype"><option value="Individual">Individual</option><option value="Proprietor">Proprietor</option><option value="Private Limited Company">Pvt Ltd</option><option value="Limited Liability Partnership">LLP</option></select></label>
+<label>PAN<input id="f_pan" maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase"><span class="cfl-err" id="e_f_pan"></span></label>
+<label>Mobile number<input id="f_mobile" inputmode="tel" placeholder="10-digit, with or without +91"><span class="cfl-err" id="e_f_mobile"></span></label>
+<label>Email (optional)<input id="f_email" type="email" placeholder="name@example.com"><span class="cfl-err" id="e_f_email"></span></label>
+<label>Bank name<input id="f_bank" placeholder="e.g. State Bank of India"><span class="cfl-err" id="e_f_bank"></span></label>
+<label>Branch name<input id="f_branch" placeholder="Branch name"><span class="cfl-err" id="e_f_branch"></span></label>
+<label>Branch city<input id="f_city" placeholder="City"><span class="cfl-err" id="e_f_city"></span></label>
+<label>Account number<input id="f_acct" inputmode="numeric" placeholder="9 to 18 digits"><span class="cfl-err" id="e_f_acct"></span></label>
+<label class="cfl-chk"><input type="checkbox" id="f_mask" checked> Mask the account number in the printed letters (show last 4 digits only)</label>
+<label>Account type<select id="f_atype"><option>Savings</option><option>Current</option></select></label>
+</div>
+
+<h2 style="margin-top:28px">Step 2: Freeze and NCRP details</h2>
+<div class="cfl-grid">
+<label>Restriction type<select id="f_rtype"><option value="Specific Lien">Specific Lien (only the disputed amount)</option><option value="Total Debit Freeze">Total Debit Freeze (whole account)</option><option value="Digital Banking Suspension">Digital Banking Suspension (net banking, UPI, cards)</option></select></label>
+<label>Disputed amount (INR)<input id="f_disp" inputmode="decimal" placeholder="e.g. 36000"><span class="cfl-err" id="e_f_disp"></span></label>
+<label>Total frozen balance (INR)<input id="f_total" inputmode="decimal" placeholder="Balance the bank has restricted"><span class="cfl-err" id="e_f_total"></span></label>
+<label>Date the freeze was noticed<input id="f_dnotice" type="date"><span class="cfl-err" id="e_f_dnotice"></span></label>
+<label>Date you first raised the grievance (optional)<input id="f_dgrv" type="date"></label>
+<label>NCRP acknowledgement number (14 digits, starts with 3)<input id="f_ack" inputmode="numeric" maxlength="14" placeholder="3xxxxxxxxxxxxx"><span class="cfl-err" id="e_f_ack"></span></label>
+<label>Disputed UTR / transaction reference (12 digits)<input id="f_utr" inputmode="numeric" maxlength="12" placeholder="123456789012"><span class="cfl-err" id="e_f_utr"></span></label>
+<label>Disputed credit date<input id="f_cdate" type="date"><span class="cfl-err" id="e_f_cdate"></span></label>
+<label>Sender name on the disputed credit<input id="f_sender" placeholder="As shown in the statement"><span class="cfl-err" id="e_f_sender"></span></label>
+<label>Layer level<select id="f_layer"><option>Layer 1</option><option>Layer 2</option><option>Layer 3</option><option>Layer 4 or more</option></select></label>
+<label>Police station or cyber cell<input id="f_ps" placeholder="Name of station or cell"><span class="cfl-err" id="e_f_ps"></span></label>
+<label>State<input id="f_state" placeholder="State"><span class="cfl-err" id="e_f_state"></span></label>
+<label>Investigating officer name and designation (if known)<input id="f_io" placeholder="e.g. SI Name, Cyber Police Station"></label>
+</div>
+
+<h2 style="margin-top:28px">Step 3: Underlying legitimate purpose and proofs</h2>
+<div class="cfl-grid">
+<label>Purpose of the credit<select id="f_purpose"><option value="goods">Goods supplied</option><option value="service">Freelance or IT service</option><option value="salary">Salary or family transfer</option><option value="trade">E-commerce or P2P trade</option></select></label>
+<label class="cfl-wide">Brief explanation of the transaction<textarea id="f_expl" rows="3" placeholder="Who paid, for what, on what date, and how it was delivered or agreed"></textarea><span class="cfl-err" id="e_f_expl"></span></label>
+</div>
+<fieldset class="cfl-proofs"><legend>Attached proofs</legend>
+<label class="cfl-chk"><input type="checkbox" class="pf" value="Tax Invoice" checked> Tax invoice</label>
+<label class="cfl-chk"><input type="checkbox" class="pf" value="Delivery Proof"> Delivery proof</label>
+<label class="cfl-chk"><input type="checkbox" class="pf" value="Bank Statement" checked> Bank statement (covering the disputed credit)</label>
+<label class="cfl-chk"><input type="checkbox" class="pf" value="PAN and Aadhaar KYC"> PAN and Aadhaar KYC</label>
+<label class="cfl-chk"><input type="checkbox" class="pf" value="Contract or chats"> Contract or chat thread with the payer</label>
+</fieldset>
+
+<p style="margin-top:18px"><button type="button" class="x-btn" id="cfl-build">Build the four drafts</button> <span id="cfl-status" class="x-mut" style="font-size:14px"></span></p>
+</div>
+
+<div id="cfl-out-wrap" hidden>
+<h2 style="margin-top:28px">Your four drafts</h2>
+<div class="cfl-tabs" role="tablist">
+<button type="button" class="x-btn o cfl-tab on" data-t="0" role="tab">1 · Bank and nodal officer</button>
+<button type="button" class="x-btn o cfl-tab" data-t="1" role="tab">2 · Investigating officer</button>
+<button type="button" class="x-btn o cfl-tab" data-t="2" role="tab">3 · Grievance escalation</button>
+<button type="button" class="x-btn o cfl-tab" data-t="3" role="tab">4 · Magistrate petition</button>
+</div>
+<p style="margin:12px 0"><button type="button" class="x-btn" id="cfl-copy">Copy plain text</button> <button type="button" class="x-btn" id="cfl-dl">Download .TXT</button> <button type="button" class="x-btn" id="cfl-print">Print or save as PDF</button></p>
+<pre id="cfl-out" class="cfl-doc"></pre>
+</div>
+
+<style>
+.cfl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.cfl-grid label{display:flex;flex-direction:column;font-size:13px;gap:4px}
+.cfl-grid .cfl-wide{grid-column:1/-1}
+.cfl-grid label.cfl-chk{flex-direction:row;align-items:center;gap:8px}
+.cfl-grid input,.cfl-grid select,.cfl-grid textarea{padding:9px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+.cfl-grid input.cfl-bad,.cfl-grid select.cfl-bad,.cfl-grid textarea.cfl-bad{border-color:#e07a6b}
+.cfl-err{color:#e07a6b;font-size:12px;min-height:0}
+.cfl-proofs{border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px 14px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:10px}
+.cfl-proofs legend{padding:0 6px;font-size:14px}
+.cfl-proofs label{font-size:14px}
+.cfl-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cfl-tab.on{background:#d9c89c;color:#111}
+.cfl-doc{white-space:pre-wrap;word-wrap:break-word;margin-top:14px;padding:24px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:#fff;color:#111;line-height:1.55;font:14px/1.55 "Courier New",Courier,monospace;max-height:none}
+@media print{
+ body *{visibility:hidden}
+ #cfl-out,#cfl-out *{visibility:visible}
+ #cfl-out{position:absolute;left:0;top:0;width:100%;border:0;padding:0;background:#fff;color:#000;font-size:12pt}
+ .cfl-tabs,#cfl-out-wrap h2,#cfl-out-wrap p{display:none}
+}
+</style>
+
+
+<script>
+
+(function(){
+var $=function(i){return document.getElementById(i)};
+var TAB=0, LET=['','','',''];
+var MONTHS=function(d){return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
+function parseD(s){if(!s)return null;var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
+function num(s){var n=parseFloat(String(s||'').replace(/[,\s]/g,''));return isNaN(n)?NaN:n}
+function inr(n){return 'INR '+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function v(i){var x=$(i);return x?String(x.value||'').trim():''}
+var RT={'Specific Lien':'specific lien','Total Debit Freeze':'total debit freeze','Digital Banking Suspension':'digital banking suspension'};
+var PUR={goods:'The credit was received for goods supplied.',service:'The credit was received for a freelance or IT service rendered.',salary:'The credit was a salary or family transfer.',trade:'The credit was received in an e-commerce or peer-to-peer trade.'};
+function maskAcct(a){return $('f_mask').checked?('XXXXXX'+a.slice(-4)):a}
+function proofs(){var out=[];document.querySelectorAll('.pf').forEach(function(c){if(c.checked)out.push(c.value)});return out}
+
+var RULES=[
+ ['f_name',function(s){return s.length>=3},'Enter the full name as in the bank records'],
+ ['f_pan',function(s){return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(s.toUpperCase())},'PAN format: 5 letters, 4 digits, 1 letter'],
+ ['f_mobile',function(s){return /^(\+?91[\s-]?)?[6-9][0-9]{9}$/.test(s.replace(/\s/g,''))},'Enter a valid 10-digit Indian mobile number'],
+ ['f_email',function(s){return !s||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)},'Email format looks wrong'],
+ ['f_bank',function(s){return s.length>=2},'Enter the bank name'],
+ ['f_branch',function(s){return s.length>=2},'Enter the branch name'],
+ ['f_city',function(s){return s.length>=2},'Enter the branch city'],
+ ['f_acct',function(s){return /^[0-9]{9,18}$/.test(s)},'Account number: 9 to 18 digits'],
+ ['f_disp',function(s){return num(s)>0},'Enter the disputed amount in rupees'],
+ ['f_total',function(s){return num(s)>=num(v('f_disp'))},'Total frozen balance must be at least the disputed amount'],
+ ['f_dnotice',function(s){var d=parseD(s);return !!d&&d<=new Date(new Date().setHours(23,59,59,999))},'Enter the date the freeze was noticed (not in the future)'],
+ ['f_ack',function(s){return /^3[0-9]{13}$/.test(s)},'NCRP acknowledgement: 14 digits, starting with 3'],
+ ['f_utr',function(s){return /^[0-9]{12}$/.test(s)},'UTR must be 12 digits'],
+ ['f_cdate',function(s){return !!parseD(s)},'Enter the date of the disputed credit'],
+ ['f_sender',function(s){return s.length>=2},'Enter the sender name shown on the credit'],
+ ['f_ps',function(s){return s.length>=3},'Enter the police station or cyber cell'],
+ ['f_state',function(s){return s.length>=3},'Enter the state'],
+ ['f_expl',function(s){return s.length>=20},'Give a short explanation (at least 20 characters)']
+];
+
+function validate(){
+ var ok=true,first=null;
+ RULES.forEach(function(r){
+  var el=$(r[0]),err=$('e_'+r[0]),val=v(r[0]);
+  var good=r[1](val);
+  if(el){el.classList.toggle('cfl-bad',!good)}
+  if(err){err.textContent=good?'':r[2]}
+  if(!good){ok=false;if(!first)first=el}
+ });
+ return {ok:ok,first:first};
+}
+
+function letters(){
+ var name=v('f_name'),etype=v('f_etype'),pan=v('f_pan').toUpperCase(),mob=v('f_mobile'),em=v('f_email');
+ var bank=v('f_bank'),br=v('f_branch'),city=v('f_city'),acct=maskAcct(v('f_acct')),atype=v('f_atype');
+ var rt=v('f_rtype'),disp=num(v('f_disp')),total=num(v('f_total')),dn=parseD(v('f_dnotice')),dg=parseD(v('f_dgrv'));
+ var ack=v('f_ack'),utr=v('f_utr'),cd=parseD(v('f_cdate')),sender=v('f_sender'),layer=v('f_layer');
+ var ps=v('f_ps'),state=v('f_state'),io=v('f_io'),purpose=PUR[v('f_purpose')]||'',expl=v('f_expl');
+ var pf=proofs(), today=MONTHS(new Date());
+ var dnS=dn?MONTHS(dn):'[date]', cdS=cd?MONTHS(cd):'[date]', dgS=dg?MONTHS(dg):'[date of grievance]';
+ var exp=dn?addDays(dn,90):null, expS=exp?MONTHS(exp):'[90th day from the freeze]';
+ var below=disp<50000;
+ var rtLabel=RT[rt]||'restriction';
+ var balanceAfter=total-disp;
+
+ var idx=['EXHIBIT INDEX'];
+ pf.forEach(function(p,i){idx.push('Ex. '+(i+1)+': '+p+' (SHA-256: [to be computed on collection])')});
+ idx.push('Ex. '+(pf.length+1)+': Bank intimation of the '+rtLabel+' (NCRP acknowledgement '+ack+')');
+ var exList=idx.slice(1).join('\n');
+
+ var L1=[
+ 'To,',
+ 'The Branch Manager and Nodal Officer (NCRP-CFCFRMS),',
+ bank+', '+br+' branch, '+city+'.',
+ '',
+ 'Date: '+today,
+ '',
+ 'Subject: Representation against '+rtLabel+' on account '+acct+' (NCRP acknowledgement no. '+ack+')',
+ '',
+ 'Sir or Madam,',
+ '',
+ '1. I am '+name+', '+etype.toLowerCase()+', holding a '+atype.toLowerCase()+' account no. '+acct+' at your '+br+' branch. My PAN is '+pan+'. I can be reached on '+mob+(em?' and '+em:'')+'.',
+ '',
+ '2. On '+dnS+' I found that a '+rtLabel+' had been placed on the account. The restriction refers to NCRP acknowledgement no. '+ack+', intimated by '+ps+', '+state+(io?' (investigating officer: '+io+')':'')+'. The total balance restricted is '+inr(total)+'.',
+ '',
+ '3. The only credit in dispute is '+inr(disp)+', credited on '+cdS+' from '+sender+', under UTR or transaction reference '+utr+'. The complaint is recorded at '+layer+'.',
+ '',
+ '4. The underlying transaction is legitimate. '+purpose+' '+expl+' The supporting documents are listed in the enclosed exhibit index.',
+ '',
+ '5. The restriction must be confined to the disputed amount. In Pawan Kumar Rai v. Union of India, 2024 SCC OnLine Del 8936 (decided 17 December 2024), the Delhi High Court directed a lien restricted to the disputed amount in place of a freeze over the whole account. In Neelkanth Pharma Logistics Pvt. Ltd. v. Union of India, 2025 SCC OnLine Del 1055 (decided 20 February 2025), the same Court criticised a freeze of an entire account over a small disputed credit.',
+ '',
+ '6. I request you to:',
+ '   (a) restrict the '+rtLabel+' to a lien of '+inr(disp)+' on UTR '+utr+' only, and permit operation of the balance of '+inr(balanceAfter)+';',
+ '   (b) act on this representation under the MHA SOP dated 2 January 2026 on NCRP-CFCFRMS, Custody, Restoration of Money and Grievance Redressal, under Paragraphs 9.1, 10.1(a)–(f), and 10.2(b)–(h) of the MHA NCRP-CFCFRMS Standard Operating Procedure dated 2 January 2026;',
+ '   (c) note that under Paragraphs 10.1(a) and 10.2(b) the bank must submit this grievance at the earliest and not beyond 7 calendar days, and send me a written acknowledgement with a reference number.',
+ '',
+ '7. If I receive no decision within the time the SOP allows, I shall escalate to the District Grievance Redressal Officer and the State Grievance Officer.',
+ '',
+ 'Enclosures: as per the exhibit index below.',
+ '',
+ 'Yours faithfully,',
+ name,
+ 'Signature: ____________________',
+ 'Date and place: ________________',
+ '',
+ exList
+ ].join('\n');
+
+ var L2=[
+ 'To,',
+ 'The Investigating Officer, '+ps+', '+state+'.',
+ '',
+ 'Date: '+today,
+ '',
+ 'Subject: Request for verification of '+rtLabel+' under NCRP acknowledgement no. '+ack,
+ '',
+ 'Sir or Madam,',
+ '',
+ '1. I am the holder of account no. '+acct+' at '+bank+', '+br+' branch. The bank has informed me that a '+rtLabel+' was marked on '+dnS+' on the requisition of your office.',
+ '',
+ '2. Under the MHA SOP dated 2 January 2026, the investigating officer is generally expected to examine a grievance and respond within 15 calendar days. This letter is that grievance. Please verify within 15 calendar days of receipt:',
+ '   (a) the disputed credit of '+inr(disp)+' on UTR '+utr+' dated '+cdS+' from '+sender+';',
+ '   (b) whether the restriction is confined to that amount;',
+ '   (c) the legal provision under which the restriction was requested.',
+ '',
+ '3. Please state whether the seizure has been reported forthwith to the jurisdictional Magistrate under Section 106(3) of the Bharatiya Nagarik Suraksha Sanhita, 2023. If the restriction is sought as attachment of proceeds of crime, please state whether an order under Section 107 of that Sanhita has been obtained.',
+ '',
+ '4. If a video-conference verification is more convenient for your office, I am willing to attend in that form.',
+ '',
+ '5. The exhibits are listed below. Each is available for inspection.',
+ '',
+ 'Yours faithfully,',
+ name,
+ 'Mobile: '+mob,
+ 'Signature: ____________________',
+ 'Date and place: ________________',
+ '',
+ exList
+ ].join('\n');
+
+ var L3=[
+ 'To,',
+ 'The District Grievance Officer, '+ps+', '+state+'.',
+ 'cc: The State Grievance Officer, '+state+' (Paragraph 10.2(g) of the SOP).',
+ '',
+ 'Date: '+today,
+ '',
+ 'Subject: Escalation under the MHA SOP dated 2 January 2026, NCRP acknowledgement no. '+ack,
+ '',
+ 'Sir or Madam,',
+ '',
+ '1. I raised a grievance with the bank and the investigating officer on '+dgS+'. No decision has been communicated within 15 calendar days. I therefore request escalation under the SOP.',
+ '',
+ '2. The '+rtLabel+' on account '+acct+' affects a balance of '+inr(total)+', of which the disputed amount is '+inr(disp)+' (UTR '+utr+').',
+ '',
+ '3. 90-day rule. The hold was marked on '+dnS+'. The 90th day from that date is '+expS+'. The disputed amount is '+(below?'below':'not below')+' INR 50,000. '+(below?'No court or restoration order has been shown to me, so the hold should be lifted on or before '+expS+' under the SOP.':'Because the amount is not below INR 50,000, I ask that the lien be confined to the disputed amount and reviewed under the SOP and the orders of the competent court.'),
+ '',
+ '4. I request that you:',
+ '   (a) take up the grievance with the investigating officer and the nodal officer;',
+ '   (b) confine the restriction to the disputed amount;',
+ '   (c) '+(below?'ensure that the hold is lifted on or before '+expS+' if no court or restoration order exists;':'review the continuing lien and state the basis for it in writing.'),
+ '',
+ 'Yours faithfully,',
+ name,
+ 'Signature: ____________________',
+ 'Date and place: ________________',
+ '',
+ 'Enclosures: copy of the bank representation; copy of the investigating officer grievance; the exhibit index.'
+ ].join('\n');
+
+ var sched=['SCHEDULE A: TRANSACTION TABLE','',
+ 'Sr  Date                 Sender                 UTR             Amount (INR)   Document',
+ '1   '+cdS+'   '+sender+'   '+utr+'   '+disp.toLocaleString('en-IN')+'   Ex. 1 (bank statement)',
+ '',
+ 'Restriction: '+rtLabel+'; total restricted INR '+total.toLocaleString('en-IN')+'; NCRP acknowledgement '+ack+'.',
+ '',
+ 'APPLICATION (draft outline)',
+ 'Application under Sections 497 and 503 of the Bharatiya Nagarik Suraksha Sanhita, 2023, for release of the balance of '+inr(balanceAfter)+' in account '+acct+', beyond the disputed sum of '+inr(disp)+'.',
+ '',
+ 'Grounds:',
+ '1. The disputed sum is confined to UTR '+utr+'. The remaining balance has no connection with the complaint on the face of the bank records.',
+ '2. In Pawan Kumar Rai v. Union of India, 2024 SCC OnLine Del 8936 (17 December 2024), the Delhi High Court directed a lien on the disputed amount in place of a freeze over the whole account.',
+ '3. In Neelkanth Pharma Logistics Pvt. Ltd. v. Union of India, 2025 SCC OnLine Del 1055 (20 February 2025), the same Court criticised freezing an entire account over a small disputed credit.',
+ '4. On 30 November 2026 the Supreme Court directed that frozen cyber-fraud funds be released within 48 hours of a competent authority\'s refund or release order, unless written reasons for delay are recorded and communicated.',
+ '5. State of Maharashtra v. Tapas D. Neogy, (1999) 7 SCC 685, is cited by investigators as authority for restricting bank accounts. Its reach is disputed under later decisions, and the applicant reserves the right to distinguish it.',
+ '6. Attachment of proceeds of crime under Section 107 BNSS requires a Magistrate\'s order. [Confirm whether any such order exists before filing.]',
+ '',
+ 'Prayer:',
+ '(a) Confine the restriction to the disputed sum of '+inr(disp)+';',
+ '(b) Direct release of the balance of '+inr(balanceAfter)+' to the applicant;',
+ '(c) Direct the bank to comply within 48 hours of any release order, or to record written reasons for delay.',
+ '',
+ 'Advocate or applicant: '+name,
+ 'Date and place: ________________',
+ '',
+ 'Note: confirm the current text of Sections 497, 503 and 107 BNSS, and the citations, before filing.'
+ ].join('\n');
+
+ return [L1,L2,L3,sched.join('\n')];
+}
+
+function show(){
+ $('cfl-out').textContent=LET[TAB];
+ document.querySelectorAll('.cfl-tab').forEach(function(b){b.classList.toggle('on',+b.dataset.t===TAB)});
+}
+
+$('cfl-build').onclick=function(){
+ var r=validate();
+ if(!r.ok){$('cfl-status').textContent='Fix the highlighted fields, then build again.';if(r.first)r.first.focus();return}
+ LET=letters();
+ $('cfl-status').textContent='Drafts built in this tab. Review every paragraph before use.';
+ $('cfl-out-wrap').hidden=false;
+ show();
+ $('cfl-out-wrap').scrollIntoView({behavior:'smooth'});
+};
+
+document.querySelectorAll('.cfl-tab').forEach(function(b){b.onclick=function(){TAB=+b.dataset.t;show()}});
+
+$('cfl-copy').onclick=function(){
+ var t=LET[TAB]; if(!t)return;
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){$('cfl-status').textContent='Copied.'},function(){$('cfl-status').textContent='Copy failed. Select the text and copy it.'})}
+ else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('cfl-status').textContent='Copied.'}catch(e){$('cfl-status').textContent='Copy failed. Select the text and copy it.'}document.body.removeChild(ta)}
+};
+
+$('cfl-dl').onclick=function(){
+ var t=LET[TAB]; if(!t)return;
+ var names=['1-bank-representation.txt','2-io-verification.txt','3-grievance-escalation.txt','4-magistrate-schedule.txt'];
+ var blob=new Blob([t],{type:'text/plain;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=names[TAB];document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a)},0);
+};
+
+$('cfl-print').onclick=function(){window.print()};
+
+$('cfl-sample').onclick=function(){
+ var s={f_name:'Sample Account Holder',f_pan:'ABCDE1234F',f_mobile:'9000000000',f_email:'sample@example.com',f_bank:'Sample Bank',f_branch:'Sample Branch',f_city:'Sample City',f_acct:'123456789012',f_disp:'36000',f_total:'52000',f_ack:'31234567890123',f_utr:'123456789012',f_sender:'Sample Sender',f_ps:'Sample Cyber Police Station',f_state:'Sample State',f_io:'SI Sample Name',f_expl:'Sample test entry: a payment for a supplied service, invoiced and delivered on the date shown in the statement.'};
+ Object.keys(s).forEach(function(k){var el=$(k);if(el)el.value=s[k]});
+ var today=new Date();var d=new Date(today.getTime()-7*86400000);
+ var iso=function(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)};
+ $('f_dnotice').value=iso(today);$('f_cdate').value=iso(d);$('f_dgrv').value=iso(d);
+ $('cfl-status').textContent='Sample data filled. These values are fictional; replace them with your own before use.';
+};
+})();
+
+</script>
+</main>
+</body>
+</html>
